@@ -1,0 +1,89 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "28fe8169-eb67-44a7-9a3d-c337356befa5",
+  "prevIds": [
+    "b1e3140c-2c5b-48e7-ae8c-3ff21354b856"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "media",
+        "title"
+      ],
+      "writes": [
+        "s|colprop|public.media.title.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.media.title"
+      ],
+      "sqlHash": "449f0e5c04b7b63b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "media",
+        "imdb_id"
+      ],
+      "writes": [
+        "s|colprop|public.media.imdb_id.type",
+        "s|colprop|public.media.imdb_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.media.imdb_id"
+      ],
+      "sqlHash": "db044bb2f7e74cae"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "media",
+        "type"
+      ],
+      "writes": [
+        "s|colprop|public.media.type.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.media.type"
+      ],
+      "sqlHash": "eecf7ade179effc0"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"media\",\"title\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"media\",\"imdb_id\"]",
+      "set": {
+        "type": "numeric"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"media\",\"type\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}
