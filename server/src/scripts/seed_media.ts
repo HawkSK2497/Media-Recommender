@@ -10,7 +10,9 @@ export const seed_media = async () => {
   const key = process.env.OMDB_API_KEY;
   if (!key) throw new Error("Missing OMDB_API_KEY");
 
-  const csv = readFileSync(new URL("../../data/links.csv", import.meta.url));
+  const csv = readFileSync(
+    new URL("../../data/sorted_links.csv", import.meta.url),
+  );
   const links: MovieLensLink[] = parse(csv, { columns: true });
 
   const existing = await db
@@ -29,7 +31,9 @@ export const seed_media = async () => {
     if (!res.ok) {
       const error = await res.json().catch(() => null);
       if (error?.Error === "Request limit reached!") {
-        throw new Error("OMDb request limit reached. Rerun after your quota resets.");
+        throw new Error(
+          "OMDb request limit reached. Rerun after your quota resets.",
+        );
       }
       if (error?.Error === "Invalid API key!") {
         throw new Error("OMDb rejected your API key. Check OMDB_API_KEY.");
