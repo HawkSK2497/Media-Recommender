@@ -1,9 +1,8 @@
-import { isNotNull } from "drizzle-orm";
 import { readFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { db } from "../index.ts";
 import { media } from "../db/schema.ts";
-import type { MovieLensLink } from "../types/movielens.ts";
+import type { IMDbMovie } from "../types/imdb.ts";
 import "../../config/env.ts";
 
 export const seed_media = async () => {
@@ -11,22 +10,19 @@ export const seed_media = async () => {
   if (!key) throw new Error("Missing OMDB_API_KEY");
 
   const csv = readFileSync(
-    new URL("../../data/sorted_links.csv", import.meta.url),
+    new URL("../../data/sorted_movies.csv", import.meta.url),
   );
-  const links: MovieLensLink[] = parse(csv, { columns: true });
+  const movies: IMDbMovie[] = parse(csv, { columns: true });
 
-  const existing = await db
-    .select({ movieId: media.movieLensId })
-    .from(media)
-    .where(isNotNull(media.title));
-  const completed = new Set(existing.map((row) => row.movieId));
+  const existing = await db.select({ imdbId: media.imdbId }).from(media);
+  const completed = new Set(existing.map((row) => row.imdbId));
 
-  for (const link of links) {
-    const movieId = Number(link.movieId);
-    if (completed.has(movieId)) continue;
-    console.log(`INSERTING ${link.imdbId}`);
+  for (const movie of movies) {
+    const imdbId = movie.tconst;
+    if (completed.has(imdbId)) continue;
+    console.log(`INSERTING ${movie.tconst}`);
     const res = await fetch(
-      `https://www.omdbapi.com/?apikey=${key}&i=tt${link.imdbId}&plot=full`,
+      `https://www.omdbapi.com/?apikey=${key}&i=${movie.tconst}&plot=full`,
     );
     if (!res.ok) {
       const error = await res.json().catch(() => null);
@@ -38,7 +34,7 @@ export const seed_media = async () => {
       if (error?.Error === "Invalid API key!") {
         throw new Error("OMDb rejected your API key. Check OMDB_API_KEY.");
       }
-      throw new Error(`OMDb HTTP ${res.status} for tt${link.imdbId}`);
+      throw new Error(`OMDb HTTP ${res.status} for ${movie.tconst}`);
     }
     const data = await res.json();
     if (data.Response === "False") {
@@ -46,7 +42,7 @@ export const seed_media = async () => {
         data.Error === "Movie not found!" ||
         data.Error === "Incorrect IMDb ID!"
       ) {
-        console.warn(link.imdbId, data.Error);
+        console.warn(movie.tconst, data.Error);
         continue;
       }
 
@@ -54,10 +50,10 @@ export const seed_media = async () => {
     }
     if (
       !data.Title ||
-      data.imdbID !== "tt" + link.imdbId ||
+      data.imdbID !== movie.tconst ||
       !["movie", "series", "episode"].includes(data.Type)
     ) {
-      console.warn("Unexpected OMDb response for", link.imdbId);
+      console.warn("Unexpected OMDb response for", movie.tconst);
       continue;
     }
 
@@ -104,15 +100,15 @@ export const seed_media = async () => {
     await db
       .insert(media)
       .values({
-        imdbId: link.imdbId,
-        movieLensId: movieId,
+        imdbId,
+        movieLensId: movie.movieId ? Number(movie.movieId) : null,
         ...metadata,
       })
       .onConflictDoUpdate({
-        target: media.movieLensId,
+        target: media.imdbId,
         set: metadata,
       });
-    console.log("SAVED", movieId, data.Title);
+    console.log("SAVED", movie.tconst, data.Title);
   }
 };
 

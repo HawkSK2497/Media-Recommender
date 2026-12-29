@@ -23,7 +23,7 @@ export const users = pgTable("users", {
 
 export const media = pgTable("media", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  title: text("title"),
+  title: text("title").notNull(),
   releaseYear: integer("release_year"),
   endYear: integer("end_year"),
   contentRating: varchar("content_rating", { length: 20 }),
@@ -42,8 +42,8 @@ export const media = pgTable("media", {
   metascore: integer("metascore"),
   imdbRating: numeric("imdb_rating", { precision: 3, scale: 1 }),
   imdbVotes: integer("imdb_votes"),
-  imdbId: numeric("imdb_id").unique(),
-  type: mediaType("type"),
+  imdbId: text("imdb_id").notNull().unique(),
+  type: mediaType("type").notNull(),
   dvdReleaseDate: date("dvd_release_date"),
   boxOfficeUsd: bigint("box_office_usd", { mode: "number" }),
   production: text("production"),

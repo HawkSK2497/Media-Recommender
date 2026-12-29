@@ -11,7 +11,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio --config drizzle.config.ts",
     "db:seed_media": "npx tsx src/scripts/seed_media.ts",
-    "db:drop_media": "npx tsx src/scripts/truncate_media.ts",
+    "db:truncate_media": "npx tsx src/scripts/truncate_media.ts",
     "db:reset_media": "npx tsx src/scripts/truncate_media.ts && npx tsx src/scripts/seed_media.ts"
   },
   "keywords": [],
